@@ -1,4 +1,5 @@
 pub mod google;
+pub mod images;
 pub mod kick;
 pub mod lastfm;
 pub mod soundcloud;

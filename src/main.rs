@@ -3,6 +3,7 @@ mod cookies;
 mod error;
 mod routes;
 mod state;
+mod text;
 mod util;
 
 use axum::{routing::get, Json, Router};
@@ -38,6 +39,7 @@ async fn main() -> anyhow::Result<()> {
         .nest("/google", routes::google::router())
         .nest("/spotify", routes::spotify::router())
         .nest("/soundcloud", routes::soundcloud::router())
+        .nest("/images", routes::images::router())
         .with_state(state);
 
     let port = std::env::var("PORT").unwrap_or_else(|_| "8080".to_string());
