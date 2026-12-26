@@ -19,6 +19,19 @@ Environment:
 | `COOKIES_DIR` | cookie export folder (default `cookies/`) |
 | `RUST_LOG` | log filter (default `expel_scraper=info`) |
 
+## Deploy (Vercel)
+
+The API runs on Vercel as a container. Build and run it locally with:
+
+```bash
+docker build -t expel-scraper .
+docker run -p 8080:80 -e PORT=80 expel-scraper
+```
+
+On Vercel, keep the project's Framework Preset set to Container so the
+root `Dockerfile` is used. The native Rust runtime cannot build this crate
+because `btls-sys` needs CMake and `libclang` to compile BoringSSL.
+
 ## Cookies
 
 Some platforms block anonymous requests. The loader reads Netscape cookie
