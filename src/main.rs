@@ -1,3 +1,4 @@
+mod cache;
 mod cookies;
 mod error;
 mod routes;
@@ -35,6 +36,8 @@ async fn main() -> anyhow::Result<()> {
         .nest("/twitch", routes::twitch::router())
         .nest("/lastfm", routes::lastfm::router())
         .nest("/google", routes::google::router())
+        .nest("/spotify", routes::spotify::router())
+        .nest("/soundcloud", routes::soundcloud::router())
         .with_state(state);
 
     let port = std::env::var("PORT").unwrap_or_else(|_| "8080".to_string());

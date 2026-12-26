@@ -1,3 +1,4 @@
+use axum::http::StatusCode;
 use scraper::{Html, Selector};
 use serde_json::Value;
 
@@ -39,6 +40,32 @@ async fn send(request: reqwest::RequestBuilder) -> Result<String, ApiError> {
 pub async fn get_json(state: &AppState, url: &str) -> Result<Value, ApiError> {
     let text = get_text(state, url).await?;
     Ok(serde_json::from_str(&text)?)
+}
+
+/// Map an upstream HTTP status to the API's error codes: rate limits stay
+/// `429`, missing resources become `404` and everything else is a `502`.
+pub fn status_error(upstream: &str, status: StatusCode) -> ApiError {
+    match status.as_u16() {
+        404 => ApiError::not_found(format!("{upstream} returned 404")),
+        429 => ApiError::too_many_requests(format!("{upstream} rate limit reached")),
+        _ => ApiError::upstream(format!("{upstream} returned {status}")),
+    }
+}
+
+/// Send a request and decode the JSON body, translating upstream failures
+/// into the documented error codes.
+pub async fn send_json(
+    request: reqwest::RequestBuilder,
+    upstream: &str,
+) -> Result<Value, ApiError> {
+    let response = request.send().await?;
+    let status = response.status();
+
+    if !status.is_success() {
+        return Err(status_error(upstream, status));
+    }
+
+    Ok(response.json().await?)
 }
 
 /// The JSON embedded in an inline script such as `var ytInitialData = {...};</script>`.
