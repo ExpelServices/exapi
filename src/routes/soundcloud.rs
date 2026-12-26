@@ -273,7 +273,7 @@ fn parse_offset(params: &HashMap<String, String>) -> Result<u32, ApiError> {
 
 fn search_key(kind: Kind, query: &str, limit: u32, offset: u32) -> String {
     format!(
-        "soundcloud:search:{}:{}:{limit}:{offset}:{query}",
+        "soundcloud:search:{}:{limit}:{offset}:{query}",
         kind.as_str()
     )
 }
