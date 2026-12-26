@@ -19,8 +19,53 @@ const DOMAINS: &[(&str, &[&str])] = &[
     ("TikTok", &["tiktok.com"]),
 ];
 
+/// Vercel (and other read-only hosts) can't ship the `cookies/` folder, so
+/// exports are passed in environment variables and written to a writable
+/// directory once at startup.
+const ENV_PLATFORMS: &[(&str, &str)] = &[("Youtube", "COOKIES_YOUTUBE"), ("TikTok", "COOKIES_TIKTOK")];
+
 fn root() -> PathBuf {
-    PathBuf::from(std::env::var("COOKIES_DIR").unwrap_or_else(|_| COOKIES_DIR.to_string()))
+    if let Ok(dir) = std::env::var("COOKIES_DIR") {
+        return PathBuf::from(dir);
+    }
+
+    let local = PathBuf::from(COOKIES_DIR);
+
+    if local.is_dir() {
+        local
+    } else {
+        PathBuf::from("/tmp/cookies")
+    }
+}
+
+pub fn materialize_env() -> std::io::Result<()> {
+    for (folder, prefix) in ENV_PLATFORMS {
+        let mut exports: Vec<(String, String)> = std::env::vars()
+            .filter(|(name, _)| {
+                name == prefix
+                    || name
+                        .strip_prefix(prefix)
+                        .and_then(|rest| rest.strip_prefix('_'))
+                        .is_some_and(|tail| {
+                            !tail.is_empty() && tail.chars().all(|c| c.is_ascii_digit())
+                        })
+            })
+            .collect();
+
+        if exports.is_empty() {
+            continue;
+        }
+
+        exports.sort();
+        let dir = root().join(folder);
+        fs::create_dir_all(&dir)?;
+
+        for (name, contents) in exports {
+            fs::write(dir.join(format!("{name}.txt")), contents.trim_start_matches('\u{feff}'))?;
+        }
+    }
+
+    Ok(())
 }
 
 fn domains(platform: &str) -> Option<&'static [&'static str]> {

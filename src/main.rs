@@ -17,6 +17,10 @@ async fn main() -> anyhow::Result<()> {
         )
         .init();
 
+    if let Err(error) = cookies::materialize_env() {
+        tracing::warn!("could not write env cookies: {error}");
+    }
+
     let state = AppState::new()?;
 
     let app = Router::new()

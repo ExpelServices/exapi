@@ -53,6 +53,17 @@ COOKIES_DIR=/home/voby/bots/bore/cookies cargo run
 Files in `cookies/` are git-ignored. Missing folders simply mean
 unauthenticated scraping.
 
+On Vercel (and other read-only hosts) there is no `cookies/` folder to mount.
+Pass the full Netscape export text as environment variables instead —
+`COOKIES_YOUTUBE` and `COOKIES_TIKTOK`, with extra accounts as
+`COOKIES_YOUTUBE_1`, `COOKIES_YOUTUBE_2`, … They are written to
+`$COOKIES_DIR` (or `/tmp/cookies`) when the server starts:
+
+```bash
+vercel env add COOKIES_YOUTUBE production   # paste the Netscape export
+vercel env add COOKIES_TIKTOK production
+```
+
 ## Endpoints
 
 All endpoints return JSON; errors are `{"error": "..."}` with a proper status.
